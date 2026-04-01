@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diversified Growth Portfolio — $100/mo</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3e;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --text: #e8eaf6;
+      --muted: #8b90a8;
+      --green: #00d4aa;
+      --red: #ff6b6b;
+      --yellow: #ffd166;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 36px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(108,99,255,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.5px; }
+    .header h1 span { color: var(--accent); }
+    .header p { color: var(--muted); margin-top: 8px; font-size: .95rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.4);
+      color: var(--accent);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: .8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    /* Summary row */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat .val { font-size: 1.6rem; font-weight: 700; color: var(--accent2); }
+    .stat .lbl { color: var(--muted); font-size: .8rem; margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* Allocation chart */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      font-size: .8rem;
+    }
+
+    .alloc-bar {
+      display: flex;
+      height: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      gap: 2px;
+    }
+    .alloc-bar .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 700;
+      color: #fff;
+      transition: filter .2s;
+      cursor: default;
+    }
+    .alloc-bar .seg:hover { filter: brightness(1.15); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .82rem;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Stock cards */
+    .cards { display: grid; gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: start;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: var(--accent); }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .card-body { flex: 1; }
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .ticker {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+    .company-name { color: var(--muted); font-size: .9rem; }
+    .sector-tag {
+      font-size: .72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    .thesis {
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.65;
+      margin-top: 8px;
+    }
+
+    .catalysts {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .catalyst-tag {
+      font-size: .72rem;
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .card-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .alloc-pct {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .monthly-amt {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: 4px;
+    }
+    .horizon-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: .72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(0,212,170,.12);
+      border: 1px solid rgba(0,212,170,.3);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* Progress bar inside card */
+    .mini-bar {
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 10px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    /* Projection table */
+    .projection {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 32px;
+      overflow-x: auto;
+    }
+    .projection h2 { font-size: 1rem; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th {
+      color: var(--muted);
+      text-align: left;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      font-size: .75rem;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(42,45,62,.6); }
+    tr:last-child td { border-bottom: none; }
+    .up { color: var(--green); font-weight: 600; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Risk disclaimer */
+    .disclaimer {
+      margin-top: 32px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: rgba(255,107,107,.06);
+      border: 1px solid rgba(255,107,107,.2);
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .disclaimer strong { color: var(--red); }
+
+    @media (max-width: 600px) {
+      .card { grid-template-columns: auto 1fr; }
+      .card-right { grid-column: 1 / -1; text-align: left; display: flex; align-items: center; gap: 16px; }
+      .alloc-pct { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="badge">Growth Strategy</div>
+    <h1>Diversified <span>Stock Portfolio</span></h1>
+    <p>$100/month · 5 positions · Long-term horizon (3–7 years)</p>
+  </header>
+
+  <!-- Summary stats -->
+  <div class="summary">
+    <div class="stat"><div class="val">$100</div><div class="lbl">Monthly Investment</div></div>
+    <div class="stat"><div class="val">5</div><div class="lbl">Stock Positions</div></div>
+    <div class="stat"><div class="val">5 Sectors</div><div class="lbl">Diversification</div></div>
+    <div class="stat"><div class="val">3–7 yrs</div><div class="lbl">Time Horizon</div></div>
+    <div class="stat"><div class="val" id="proj3y">~$4,800+</div><div class="lbl">3-yr Projected Value*</div></div>
+  </div>
+
+  <!-- Allocation bar -->
+  <p class="section-title">Portfolio Allocation</p>
+  <div class="alloc-bar">
+    <div class="seg" style="width:30%;background:#6c63ff;">30%</div>
+    <div class="seg" style="width:25%;background:#00b4d8;">25%</div>
+    <div class="seg" style="width:20%;background:#00d4aa;">20%</div>
+    <div class="seg" style="width:15%;background:#ffd166;">15%</div>
+    <div class="seg" style="width:10%;background:#ff6b6b;">10%</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#6c63ff"></div>NVDA 30%</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00b4d8"></div>MSFT 25%</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div>AMZN 20%</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div>META 15%</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b"></div>CRWD 10%</div>
+  </div>
+
+  <!-- Stock cards -->
+  <p class="section-title">Stock Picks &amp; Thesis</p>
+  <div class="cards">
+
+    <!-- NVDA -->
+    <div class="card">
+      <div class="card-icon" style="background:rgba(108,99,255,.15);">🟣</div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <span class="ticker" style="color:#6c63ff;">NVDA</span>
+          <span class="company-name">NVIDIA Corporation</span>
+          <span class="sector-tag" style="background:rgba(108,99,255,.15);color:#6c63ff;">AI · Semiconductors</span>
+        </div>
+        <p class="thesis">
+          NVIDIA is the dominant supplier of GPUs powering the AI infrastructure buildout — from hyperscaler data centers
+          (AWS, Azure, Google) to sovereign AI deployments worldwide. Its CUDA software ecosystem creates an enormous
+          moat that competitors have struggled to replicate over a decade. The Blackwell architecture accelerates inference
+          and training workloads, and the NIM microservices platform is expanding NVIDIA's software revenue layer.
+          AI capex from the big-4 cloud providers shows no sign of peaking, meaning demand for H100/B200 chips remains
+          multi-year. As the "picks-and-shovels" play of the AI era, NVDA earns the largest allocation.
+        </p>
+        <div class="catalysts">
+          <span class="catalyst-tag">AI Infrastructure Boom</span>
+          <span class="catalyst-tag">Blackwell GPU Cycle</span>
+          <span class="catalyst-tag">CUDA Moat</span>
+          <span class="catalyst-tag">Sovereign AI</span>
+          <span class="catalyst-tag">Software/NIM Revenue</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:30%;background:#6c63ff;"></div></div>
+      </div>
+      <div class="card-right">
+        <div class="alloc-pct" style="color:#6c63ff;">30%</div>
+        <div class="monthly-amt">$30 / mo</div>
+        <div class="horizon-badge">3–7 yr hold</div>
+      </div>
+    </div>
+
+    <!-- MSFT -->
+    <div class="card">
+      <div class="card-icon" style="background:rgba(0,180,216,.15);">🔵</div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <span class="ticker" style="color:#00b4d8;">MSFT</span>
+          <span class="company-name">Microsoft Corporation</span>
+          <span class="sector-tag" style="background:rgba(0,180,216,.15);color:#00b4d8;">Cloud · Enterprise AI</span>
+        </div>
+        <p class="thesis">
+          Microsoft is the world's most diversified AI platform company. Azure is the #2 cloud (and fastest-growing)
+          and hosts OpenAI's models exclusively. Copilot is being embedded into every Microsoft 365 seat (2+ billion users),
+          GitHub Copilot dominates developer tooling, and the Dynamics / Power Platform suite monetizes enterprise workflows.
+          Microsoft has the rare combination of reliable cash flows (Office, gaming, LinkedIn), a pristine AAA balance sheet,
+          and compounding AI upside. It's the "sleep well at night" growth pick — lower volatility than pure-play AI names
+          with comparable long-term upside.
+        </p>
+        <div class="catalysts">
+          <span class="catalyst-tag">Azure AI Cloud Growth</span>
+          <span class="catalyst-tag">Copilot Monetization</span>
+          <span class="catalyst-tag">OpenAI Partnership</span>
+          <span class="catalyst-tag">GitHub Copilot</span>
+          <span class="catalyst-tag">Enterprise Stickiness</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:25%;background:#00b4d8;"></div></div>
+      </div>
+      <div class="card-right">
+        <div class="alloc-pct" style="color:#00b4d8;">25%</div>
+        <div class="monthly-amt">$25 / mo</div>
+        <div class="horizon-badge">3–7 yr hold</div>
+      </div>
+    </div>
+
+    <!-- AMZN -->
+    <div class="card">
+      <div class="card-icon" style="background:rgba(0,212,170,.15);">🟢</div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <span class="ticker" style="color:#00d4aa;">AMZN</span>
+          <span class="company-name">Amazon.com, Inc.</span>
+          <span class="sector-tag" style="background:rgba(0,212,170,.15);color:#00d4aa;">Cloud · E-Commerce · AI</span>
+        </div>
+        <p class="thesis">
+          Amazon operates three compounding engines: AWS (the #1 cloud, re-accelerating with AI workloads),
+          Advertising (a high-margin $60B+ business growing 20%+ annually), and a rapidly improving North America
+          retail margin story. AWS is now the most complete AI cloud — Bedrock, Trainium chips, and SageMaker give
+          enterprises a full-stack AI option. Amazon is also in early innings of profitability expansion: operating
+          margin has room to run from the mid-single digits toward 10%+. With the stock trading at a discount to
+          Google Cloud and Azure on a cloud-revenue multiple, the risk/reward is compelling over a 3–5 year horizon.
+        </p>
+        <div class="catalysts">
+          <span class="catalyst-tag">AWS Re-Acceleration</span>
+          <span class="catalyst-tag">Ad Revenue Growth</span>
+          <span class="catalyst-tag">Margin Expansion</span>
+          <span class="catalyst-tag">Trainium AI Chips</span>
+          <span class="catalyst-tag">Prime Ecosystem</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:20%;background:#00d4aa;"></div></div>
+      </div>
+      <div class="card-right">
+        <div class="alloc-pct" style="color:#00d4aa;">20%</div>
+        <div class="monthly-amt">$20 / mo</div>
+        <div class="horizon-badge">3–7 yr hold</div>
+      </div>
+    </div>
+
+    <!-- META -->
+    <div class="card">
+      <div class="card-icon" style="background:rgba(255,209,102,.15);">🟡</div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <span class="ticker" style="color:#ffd166;">META</span>
+          <span class="company-name">Meta Platforms, Inc.</span>
+          <span class="sector-tag" style="background:rgba(255,209,102,.15);color:#ffd166;">Social AI · AR/VR</span>
+        </div>
+        <p class="thesis">
+          Meta owns the world's largest social graph — 3.2B+ daily active users across Facebook, Instagram, and WhatsApp —
+          and is aggressively monetizing it with AI-powered advertising that delivers measurably better ROI for advertisers.
+          Llama (its open-source AI model) is gaining adoption faster than any other foundation model, strengthening the
+          developer ecosystem around Meta's platforms. Ray-Ban Meta glasses and the Quest 3 headset are early evidence
+          of an AR/VR hardware business that could become a new computing platform. Meanwhile, Meta trades at a reasonable
+          P/E given 20%+ EPS growth, making it one of the few large-cap tech names with both value and growth characteristics.
+        </p>
+        <div class="catalysts">
+          <span class="catalyst-tag">AI Ad Targeting</span>
+          <span class="catalyst-tag">Llama Open Source</span>
+          <span class="catalyst-tag">AR Glasses Platform</span>
+          <span class="catalyst-tag">WhatsApp Monetization</span>
+          <span class="catalyst-tag">Reels Growth</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:15%;background:#ffd166;"></div></div>
+      </div>
+      <div class="card-right">
+        <div class="alloc-pct" style="color:#ffd166;">15%</div>
+        <div class="monthly-amt">$15 / mo</div>
+        <div class="horizon-badge">3–5 yr hold</div>
+      </div>
+    </div>
+
+    <!-- CRWD -->
+    <div class="card">
+      <div class="card-icon" style="background:rgba(255,107,107,.15);">🔴</div>
+      <div class="card-body">
+        <div class="card-header-row">
+          <span class="ticker" style="color:#ff6b6b;">CRWD</span>
+          <span class="company-name">CrowdStrike Holdings, Inc.</span>
+          <span class="sector-tag" style="background:rgba(255,107,107,.15);color:#ff6b6b;">Cybersecurity · SaaS</span>
+        </div>
+        <p class="thesis">
+          CrowdStrike's Falcon platform is the de-facto standard for endpoint security in enterprises — a cloud-native,
+          single-agent architecture that consistently outperforms legacy vendors in detection benchmarks. As more
+          workloads move to cloud and AI, the attack surface expands, making cybersecurity non-discretionary spend.
+          CRWD is now consolidating the market with modules covering identity, SIEM, cloud security, and threat intelligence,
+          growing its ARR toward $10B. The platform's AI-native Charlotte AI copilot automates threat hunting and reduces
+          analyst workload. This is the portfolio's highest-conviction non-megacap pick — smaller allocation reflects
+          higher valuation multiples and single-product concentration risk.
+        </p>
+        <div class="catalysts">
+          <span class="catalyst-tag">Platform Consolidation</span>
+          <span class="catalyst-tag">AI Threat Detection</span>
+          <span class="catalyst-tag">Expanding Attack Surface</span>
+          <span class="catalyst-tag">Charlotte AI Copilot</span>
+          <span class="catalyst-tag">Federal / Govt Contracts</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:10%;background:#ff6b6b;"></div></div>
+      </div>
+      <div class="card-right">
+        <div class="alloc-pct" style="color:#ff6b6b;">10%</div>
+        <div class="monthly-amt">$10 / mo</div>
+        <div class="horizon-badge">5–7 yr hold</div>
+      </div>
+    </div>
+
+  </div><!-- /cards -->
+
+  <!-- Projection table -->
+  <div class="projection">
+    <h2>Growth Projection — $100/mo with Dollar-Cost Averaging *</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Horizon</th>
+          <th>Total Invested</th>
+          <th>Conservative (8% CAGR)</th>
+          <th>Base Case (15% CAGR)</th>
+          <th>Bull Case (25% CAGR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1 year</td>
+          <td class="num">$1,200</td>
+          <td class="num up">$1,250</td>
+          <td class="num up">$1,300</td>
+          <td class="num up">$1,365</td>
+        </tr>
+        <tr>
+          <td>3 years</td>
+          <td class="num">$3,600</td>
+          <td class="num up">$4,050</td>
+          <td class="num up">$4,680</td>
+          <td class="num up">$5,520</td>
+        </tr>
+        <tr>
+          <td>5 years</td>
+          <td class="num">$6,000</td>
+          <td class="num up">$7,340</td>
+          <td class="num up">$9,100</td>
+          <td class="num up">$12,500</td>
+        </tr>
+        <tr>
+          <td>7 years</td>
+          <td class="num">$8,400</td>
+          <td class="num up">$11,200</td>
+          <td class="num up">$15,800</td>
+          <td class="num up">$25,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    <strong>Important:</strong> This portfolio is for educational and informational purposes only and does not constitute
+    financial advice. Past performance does not guarantee future results. All investing involves risk, including
+    possible loss of principal. The projections above are illustrative estimates based on historical growth rates
+    and are not guaranteed. Please consult a licensed financial advisor before making investment decisions.
+    Dollar-cost averaging reduces timing risk but does not eliminate market risk.
+  </div>
+
+</div>
+</body>
+</html>
