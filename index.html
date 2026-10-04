@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortfolioIQ — Diversified Stock Portfolio Builder</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:         #0d1117;
+  --bg-card:    #161b22;
+  --bg-card2:   #1c2330;
+  --border:     #30363d;
+  --accent:     #58a6ff;
+  --accent2:    #3fb950;
+  --danger:     #f85149;
+  --text:       #e6edf3;
+  --muted:      #8b949e;
+  --faint:      #484f58;
+  --radius:     12px;
+  --radius-sm:  8px;
+  --shadow:     0 4px 24px rgba(0,0,0,.5);
+  --con:  #3fb950;
+  --gro:  #58a6ff;
+  --agg:  #f0883e;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.container { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+.hidden { display: none !important; }
+
+/* ── Header ── */
+.site-header {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 0 24px;
+  text-align: center;
+}
+.header-inner { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.logo-icon { font-size: 26px; color: var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
+.logo-text {
+  font-size: 28px; font-weight: 800; letter-spacing: -.5px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.header-sub { color: var(--muted); font-size: 15px; }
+
+/* ── Builder ── */
+.builder-section { padding: 48px 0 60px; }
+.section-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.section-desc { color: var(--muted); font-size: 14.5px; max-width: 640px; margin-bottom: 32px; }
+.builder-form {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.form-group small { font-size: 12px; color: var(--faint); }
+.input-wrap {
+  display: flex; align-items: center; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+}
+.input-wrap span {
+  padding: 0 12px; color: var(--muted); font-weight: 600;
+  background: var(--bg-card2); border-right: 1px solid var(--border);
+  font-size: 16px; align-self: stretch; display: flex; align-items: center;
+}
+.input-wrap input {
+  flex: 1; border: none; background: transparent; color: var(--text);
+  font-size: 18px; font-weight: 600; padding: 10px 14px; outline: none;
+}
+.input-wrap input:focus { background: rgba(88,166,255,.05); }
+select {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 15px; padding: 10px 14px; outline: none; cursor: pointer; width: 100%;
+}
+select:focus { border-color: var(--accent); }
+
+/* Strategy cards */
+.strategy-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.strategy-card { cursor: pointer; border-radius: var(--radius-sm); border: 2px solid var(--border); transition: border-color .2s, background .2s, transform .15s; display: block; }
+.strategy-card input[type="radio"] { display: none; }
+.card-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 12px; }
+.card-icon { font-size: 26px; }
+.card-name { font-size: 14px; font-weight: 700; }
+.card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.strategy-card[data-strategy="conservative"].active { border-color: var(--con); background: rgba(63,185,80,.08); }
+.strategy-card[data-strategy="growth"].active        { border-color: var(--gro); background: rgba(88,166,255,.08); }
+.strategy-card[data-strategy="aggressive"].active    { border-color: var(--agg); background: rgba(240,136,62,.08); }
+.strategy-card:hover { transform: translateY(-2px); }
+
+/* Pills */
+.timeframe-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill {
+  padding: 8px 20px; border-radius: 24px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .18s;
+}
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+
+/* Build button */
+.btn-build {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 8px; padding: 16px; font-size: 16px; font-weight: 700;
+  border-radius: var(--radius-sm); border: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--accent), #1f6feb); color: #fff;
+  transition: opacity .2s, transform .15s;
+}
+.btn-build:hover { opacity: .9; transform: translateY(-1px); }
+
+/* ── Results ── */
+.results-section { padding: 0 0 80px; }
+.results-header { display: flex; align-items: center; justify-content: space-between; padding: 24px 0 20px; flex-wrap: wrap; gap: 12px; }
+.results-summary { font-size: 16px; color: var(--muted); }
+.results-summary strong { color: var(--text); }
+.btn-rebuild {
+  padding: 8px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--muted); font-size: 13px; cursor: pointer; transition: all .18s;
+}
+.btn-rebuild:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Projection banner */
+.proj-banner {
+  background: linear-gradient(135deg,#0d2137,#0f2a1a);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 28px; margin-bottom: 28px;
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 18px;
+}
+.proj-item { text-align: center; }
+.proj-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.proj-value { font-size: 20px; font-weight: 800; color: var(--accent2); }
+.proj-value.blue  { color: var(--accent); }
+.proj-value.orange{ color: var(--agg); }
+
+/* Chart layout */
+.chart-layout {
+  display: flex; gap: 32px; align-items: center;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.donut-wrap { position: relative; flex-shrink: 0; width: 260px; height: 260px; }
+.donut-wrap canvas { display: block; }
+.donut-center {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none;
+}
+.dc-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.dc-value { font-size: 22px; font-weight: 800; }
+.legend-wrap { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 9px; }
+.legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.legend-ticker { font-weight: 700; min-width: 46px; }
+.legend-name { color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-pct { font-weight: 700; color: var(--accent); min-width: 38px; text-align: right; }
+
+/* Sector pills */
+.sector-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.sector-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid;
+}
+
+/* Stock grid */
+.picks-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.stock-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 16px; margin-bottom: 28px; }
+.stock-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; transition: border-color .2s, transform .15s;
+  position: relative; overflow: hidden;
+}
+.stock-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stock-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.stock-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.stock-ticker-block { display: flex; flex-direction: column; }
+.stock-ticker { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+.stock-name { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.stock-alloc-badge { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.badge-pct { font-size: 18px; font-weight: 800; color: var(--accent); }
+.badge-dollar { font-size: 12px; color: var(--muted); font-weight: 600; }
+.sector-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 10px; border: 1px solid; }
+.thesis { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+.metrics-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.metric { background: var(--bg); border-radius: 6px; padding: 8px; text-align: center; }
+.m-label { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .4px; }
+.m-value { font-size: 13px; font-weight: 700; margin-top: 2px; }
+.m-up   { color: var(--accent2); }
+.m-down { color: var(--danger); }
+.alloc-bar-outer { background: var(--bg); border-radius: 4px; height: 5px; margin-top: 12px; overflow: hidden; }
+.alloc-bar-inner { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+/* Monthly plan */
+.monthly-plan {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px;
+}
+.plan-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.plan-table { width: 100%; border-collapse: collapse; }
+.plan-table th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--faint); padding: 0 10px 10px; border-bottom: 1px solid var(--border);
+}
+.plan-table th:last-child { text-align: right; }
+.plan-table td { padding: 10px; font-size: 14px; border-bottom: 1px solid rgba(48,54,61,.5); }
+.plan-table tr:last-child td { border-bottom: none; }
+.td-ticker { font-weight: 700; }
+.td-alloc  { color: var(--muted); }
+.td-amt    { text-align: right; font-weight: 700; color: var(--accent2); }
+
+/* Disclaimer */
+.disclaimer { font-size: 12.5px; color: var(--faint); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 20px; margin-top: 8px; }
+
+/* Footer */
+.site-footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 20px 0; text-align: center; color: var(--faint); font-size: 13px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .strategy-cards { grid-template-columns: 1fr; }
+  .chart-layout { flex-direction: column; }
+  .donut-wrap { width: 220px; height: 220px; }
+  .donut-wrap canvas { width: 220px !important; height: 220px !important; }
+  .stock-grid { grid-template-columns: 1fr; }
+  .builder-form { padding: 20px; }
+  .monthly-plan, .proj-banner { padding: 18px; }
+}
+@media (max-width: 460px) {
+  .pill { padding: 6px 14px; font-size: 13px; }
+  .logo-text { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">&#9650;</span>
+      <span class="logo-text">PortfolioIQ</span>
+    </div>
+    <p class="header-sub">Smart monthly investing — personalized for your strategy &amp; horizon</p>
+  </div>
+</header>
+
+<!-- BUILDER -->
+<main>
+<section class="builder-section" id="builder">
+  <div class="container">
+    <h2 class="section-title">Build Your Portfolio</h2>
+    <p class="section-desc">
+      Enter your monthly budget, pick a strategy and time horizon — we'll create
+      a fully diversified stock portfolio with allocation percentages and the
+      investment thesis behind each pick.
+    </p>
+
+    <form class="builder-form" id="portfolioForm" novalidate>
+      <!-- Row 1: amount + count -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="monthlyAmount">Monthly Investment</label>
+          <div class="input-wrap">
+            <span>$</span>
+            <input type="number" id="monthlyAmount" value="100" min="50" max="100000" step="10" required />
+          </div>
+          <small>Minimum $50 / month</small>
+        </div>
+        <div class="form-group">
+          <label for="numStocks">Number of Stocks</label>
+          <select id="numStocks">
+            <option value="5">5 stocks</option>
+            <option value="7">7 stocks</option>
+            <option value="10" selected>10 stocks</option>
+            <option value="12">12 stocks</option>
+          </select>
+          <small>More stocks = greater diversification</small>
+        </div>
+      </div>
+
+      <!-- Row 2: strategy -->
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>Investment Strategy</label>
+          <div class="strategy-cards" id="strategyCards">
+            <label class="strategy-card" data-strategy="conservative">
+              <input type="radio" name="strategy" value="conservative" />
+              <div class="card-inner">
+                <span class="card-icon">&#128737;&#65039;</span>
+                <span class="card-name">Conservative</span>
+                <span class="card-desc">Blue-chips, dividends &amp; stability. Lower risk, steady returns.</span>
+              </div>
+            </label>
+            <label class="strategy-card active" data-strategy="growth">
+              <input type="radio" name="strategy" value="growth" checked />
+              <div class="card-inner">
+                <span class="card-icon">&#127807;</span>
+                <span class="card-name">Growth</span>
+                <span class="card-desc">Market leaders with strong earnings momentum. Balanced risk/reward.</span>
+              </div>
+            </label>
+            <label class="strategy-card" data-strategy="aggressive">
+              <input type="radio" name="strategy" value="aggressive" />
+              <div class="card-inner">
+                <span class="card-icon">&#128293;</span>
+                <span class="card-name">Aggressive</span>
+                <span class="card-desc">High-growth disruptors &amp; innovators. Higher risk, higher upside.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: horizon -->
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>Investment Horizon</label>
+          <div class="timeframe-pills" id="timeframePills">
+            <button type="button" class="pill" data-tf="1">1 Year</button>
+            <button type="button" class="pill" data-tf="3">3 Years</button>
+            <button type="button" class="pill active" data-tf="5">5 Years</button>
+            <button type="button" class="pill" data-tf="10">10 Years</button>
+            <button type="button" class="pill" data-tf="20">20+ Years</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-build">
+        <span>&#9889;</span> Build My Portfolio
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results-section hidden" id="results">
+  <div class="container">
+    <div class="results-header">
+      <div class="results-summary" id="resultsSummary"></div>
+      <button class="btn-rebuild" id="rebuildBtn">&#8592; Rebuild</button>
+    </div>
+    <div class="proj-banner" id="projBanner"></div>
+    <div class="chart-layout">
+      <div class="donut-wrap">
+        <canvas id="donutChart" width="260" height="260"></canvas>
+        <div class="donut-center" id="donutCenter"></div>
+      </div>
+      <div class="legend-wrap" id="legendWrap"></div>
+    </div>
+    <div class="sector-row" id="sectorRow"></div>
+    <h3 class="picks-title">Your Stock Picks &amp; Investment Thesis</h3>
+    <div class="stock-grid" id="stockGrid"></div>
+    <div class="monthly-plan" id="monthlyPlan"></div>
+    <p class="disclaimer">
+      &#9432; This tool is for <strong>educational purposes only</strong> and does not constitute
+      financial advice. Past performance does not guarantee future results. Metrics shown are
+      illustrative estimates. Always do your own research and consult a qualified financial
+      advisor before investing.
+    </p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>&copy; 2026 PortfolioIQ &mdash; Built for smart monthly investors</p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ── Palette ── */
+const COLORS = [
+  '#58a6ff','#3fb950','#f0883e','#bc8cff','#f85149',
+  '#ffa657','#79c0ff','#56d364','#ff7b72','#d2a8ff','#e3b341','#80ffea'
+];
+
+const SECTOR_COLORS = {
+  'Technology':       { bg:'rgba(88,166,255,.12)',   bd:'#58a6ff', tx:'#58a6ff' },
+  'Healthcare':       { bg:'rgba(63,185,80,.12)',    bd:'#3fb950', tx:'#3fb950' },
+  'Consumer Staples': { bg:'rgba(188,140,255,.12)',  bd:'#bc8cff', tx:'#bc8cff' },
+  'Consumer Disc.':   { bg:'rgba(240,136,62,.12)',   bd:'#f0883e', tx:'#f0883e' },
+  'Financials':       { bg:'rgba(227,179,65,.12)',   bd:'#e3b341', tx:'#e3b341' },
+  'Energy':           { bg:'rgba(248,81,73,.12)',    bd:'#f85149', tx:'#f85149' },
+  'Telecom':          { bg:'rgba(128,255,234,.12)',  bd:'#80ffea', tx:'#80ffea' },
+  'Utilities':        { bg:'rgba(121,192,255,.12)',  bd:'#79c0ff', tx:'#79c0ff' },
+  'Industrials':      { bg:'rgba(255,166,87,.12)',   bd:'#ffa657', tx:'#ffa657' },
+  'Semiconductors':   { bg:'rgba(88,166,255,.12)',   bd:'#58a6ff', tx:'#58a6ff' },
+  'E-commerce':       { bg:'rgba(240,136,62,.12)',   bd:'#f0883e', tx:'#f0883e' },
+  'Fintech':          { bg:'rgba(227,179,65,.12)',   bd:'#e3b341', tx:'#e3b341' },
+  'Cybersecurity':    { bg:'rgba(248,81,73,.12)',    bd:'#f85149', tx:'#f85149' },
+  'AI / Data':        { bg:'rgba(188,140,255,.12)',  bd:'#bc8cff', tx:'#bc8cff' },
+  'Cloud / SaaS':     { bg:'rgba(128,255,234,.12)',  bd:'#80ffea', tx:'#80ffea' },
+  'Crypto Exchange':  { bg:'rgba(63,185,80,.12)',    bd:'#3fb950', tx:'#3fb950' },
+  'Gaming':           { bg:'rgba(255,166,87,.12)',   bd:'#ffa657', tx:'#ffa657' },
+  'Diversified':      { bg:'rgba(188,140,255,.12)',  bd:'#bc8cff', tx:'#bc8cff' },
+  'EV / Cleantech':   { bg:'rgba(63,185,80,.12)',    bd:'#3fb950', tx:'#3fb950' },
+};
+
+function sc(sector) {
+  return SECTOR_COLORS[sector] || { bg:'rgba(139,148,158,.12)', bd:'#8b949e', tx:'#8b949e' };
+}
+
+/* ── Stock database ──
+   weight: relative weight per strategy (0 = excluded)
+   metrics: illustrative/educational figures
+*/
+const STOCKS = [
+  /* CONSERVATIVE */
+  { ticker:'JNJ',  name:'Johnson & Johnson',       sector:'Healthcare',
+    w:{ c:10, g:0, a:0 },
+    thesis:'A 130-year healthcare giant with 60+ consecutive years of dividend increases. Its diversified mix of pharmaceuticals, MedTech, and consumer health delivers recession-resilient cash flows and a Dividend King track record.',
+    pe:'14×', div:'3.2%', yoy:'+7%' },
+  { ticker:'PG',   name:'Procter & Gamble',         sector:'Consumer Staples',
+    w:{ c:10, g:0, a:0 },
+    thesis:'Owner of Tide, Gillette, Pampers and 60+ other power brands. Extraordinary pricing power and 67 consecutive years of dividend growth make P&G the gold standard for capital preservation.',
+    pe:'25×', div:'2.5%', yoy:'+5%' },
+  { ticker:'KO',   name:'Coca-Cola',                sector:'Consumer Staples',
+    w:{ c:9, g:0, a:0 },
+    thesis:"The world's most recognized beverage brand operates in 200+ countries. Coca-Cola's franchise bottling model, global distribution moat, and 60-year dividend growth streak epitomize reliable income investing.",
+    pe:'23×', div:'3.1%', yoy:'+6%' },
+  { ticker:'BRK.B',name:'Berkshire Hathaway B',     sector:'Diversified',
+    w:{ c:14, g:5, a:0 },
+    thesis:"Berkshire is a diversified conglomerate managed by history's greatest capital allocators. Its $300B+ equity portfolio, wholly-owned businesses (GEICO, BNSF), and $150B+ cash pile provide broad market exposure with structural downside protection.",
+    pe:'20×', div:'0%', yoy:'+12%' },
+  { ticker:'WMT',  name:'Walmart',                  sector:'Consumer Staples',
+    w:{ c:9, g:5, a:0 },
+    thesis:"The world's largest retailer is reinventing itself as a tech-driven omnichannel powerhouse. Scale-driven cost advantages, a fast-growing high-margin advertising business, and 50 years of dividend growth define its appeal.",
+    pe:'32×', div:'1.3%', yoy:'+9%' },
+  { ticker:'NEE',  name:'NextEra Energy',            sector:'Utilities',
+    w:{ c:9, g:0, a:0 },
+    thesis:"The world's largest producer of wind and solar energy combines clean energy leadership with regulated utility stability. NextEra's 10%+ annual dividend growth target is exceptional for the utilities sector.",
+    pe:'19×', div:'2.8%', yoy:'+10%' },
+  { ticker:'MCD',  name:"McDonald's",                sector:'Consumer Disc.',
+    w:{ c:9, g:6, a:0 },
+    thesis:"McDonald's is a real estate and franchise empire: 95% of locations are franchised, generating rent and royalties in all economic conditions. 47 consecutive years of dividend growth and global brand recognition anchor its defensive thesis.",
+    pe:'22×', div:'2.4%', yoy:'+8%' },
+  { ticker:'VZ',   name:'Verizon Communications',    sector:'Telecom',
+    w:{ c:8, g:0, a:0 },
+    thesis:"Verizon's nationwide 5G network delivers subscription revenue that barely flinches in recessions. A 6%+ dividend yield offers compelling income for conservative portfolios at a historically low valuation.",
+    pe:'9×', div:'6.3%', yoy:'+2%' },
+  { ticker:'XOM',  name:'ExxonMobil',                sector:'Energy',
+    w:{ c:8, g:0, a:0 },
+    thesis:"ExxonMobil pairs the industry's best balance sheet with its lowest-cost production assets. Disciplined capital allocation, shareholder-friendly buybacks, and 40+ years of dividend growth make it the benchmark energy holding for conservative investors.",
+    pe:'13×', div:'3.7%', yoy:'+14%' },
+  { ticker:'PFE',  name:'Pfizer',                    sector:'Healthcare',
+    w:{ c:8, g:0, a:0 },
+    thesis:"At historically low valuations after COVID revenue normalization, Pfizer's deep oncology pipeline, recently acquired assets, and near-6% dividend yield offer compelling risk/reward for patient investors.",
+    pe:'11×', div:'5.9%', yoy:'+4%' },
+  { ticker:'SO',   name:'Southern Company',          sector:'Utilities',
+    w:{ c:7, g:0, a:0 },
+    thesis:"A regulated electric and gas utility serving the U.S. Southeast, Southern Company delivers bond-like predictability. Rate-regulated earnings, a growing nuclear portfolio, and 22+ years of consecutive dividend growth define its stability.",
+    pe:'17×', div:'3.9%', yoy:'+4%' },
+  { ticker:'T',    name:'AT&T',                      sector:'Telecom',
+    w:{ c:7, g:0, a:0 },
+    thesis:"Post-restructuring AT&T is a streamlined telecom focused on wireless and fiber broadband. A single-digit P/E and 5%+ dividend yield offer significant margin of safety after years of successful portfolio de-risking.",
+    pe:'10×', div:'5.4%', yoy:'+1%' },
+
+  /* GROWTH */
+  { ticker:'AAPL', name:'Apple',                     sector:'Technology',
+    w:{ c:0, g:14, a:0 },
+    thesis:"Apple's vertically integrated hardware-software ecosystem creates one of history's strongest consumer loyalty moats. The rapidly expanding Services segment (App Store, iCloud, Apple Pay) drives higher-margin recurring revenue, transforming Apple's earnings quality.",
+    pe:'28×', div:'0.6%', yoy:'+9%' },
+  { ticker:'MSFT', name:'Microsoft',                 sector:'Technology',
+    w:{ c:0, g:14, a:0 },
+    thesis:"Microsoft's Azure cloud (#2 globally) and dominant enterprise software suite place it at the center of AI adoption. Copilot AI integration across 365, GitHub, and Azure creates multiple high-margin revenue expansion vectors with durable competitive advantages.",
+    pe:'32×', div:'0.8%', yoy:'+16%' },
+  { ticker:'GOOGL',name:'Alphabet (Google)',          sector:'Technology',
+    w:{ c:0, g:12, a:0 },
+    thesis:"Alphabet's search monopoly and YouTube generate staggering free cash flow, while Google Cloud's rapid growth and Gemini AI leadership open a massive second act. Trading at a discount to peers despite arguably the best AI infrastructure in the industry.",
+    pe:'23×', div:'0.5%', yoy:'+15%' },
+  { ticker:'AMZN', name:'Amazon',                    sector:'Technology',
+    w:{ c:0, g:11, a:0 },
+    thesis:"AWS — the world's largest cloud — generates most of Amazon's profits and is accelerating on AI workloads. The retail segment is finally delivering high margins through third-party fees, advertising, and logistics efficiency — a true multi-engine compounder.",
+    pe:'38×', div:'0%', yoy:'+11%' },
+  { ticker:'NVDA', name:'NVIDIA',                    sector:'Semiconductors',
+    w:{ c:0, g:8, a:14 },
+    thesis:"NVIDIA's GPU architecture is the de facto standard for AI training and inference. With 80%+ data center GPU market share and a deepening software moat via the CUDA ecosystem, it sits at the chokepoint of the most important technology buildout in decades.",
+    pe:'35×', div:'0.03%', yoy:'+122%' },
+  { ticker:'V',    name:'Visa',                      sector:'Financials',
+    w:{ c:0, g:9, a:0 },
+    thesis:"Visa's payment network is a toll booth on global commerce — asset-light, 50%+ net margins, zero credit risk. It benefits directly from the secular shift away from cash and has a long runway of digital payment adoption in emerging markets.",
+    pe:'29×', div:'0.8%', yoy:'+10%' },
+  { ticker:'MA',   name:'Mastercard',                sector:'Financials',
+    w:{ c:0, g:9, a:0 },
+    thesis:"Mastercard operates the pipes of global digital commerce with stronger emerging-market exposure and a faster-growing services segment than peers. Network effects mean every new merchant and cardholder makes the network more valuable for everyone.",
+    pe:'33×', div:'0.7%', yoy:'+12%' },
+  { ticker:'UNH',  name:'UnitedHealth Group',        sector:'Healthcare',
+    w:{ c:0, g:9, a:0 },
+    thesis:"UnitedHealth's dual-engine model — insurance (UnitedHealthcare) and health services (Optum) — creates a vertically integrated healthcare powerhouse. Optum's analytics and pharmacy services generate high-value recurring revenue against powerful demographic tailwinds.",
+    pe:'16×', div:'1.6%', yoy:'+13%' },
+  { ticker:'COST', name:'Costco',                    sector:'Consumer Staples',
+    w:{ c:0, g:8, a:0 },
+    thesis:"Costco's membership model — 93% renewal rate — generates high-quality recurring revenue before a single item is sold. Relentless low-price discipline builds fierce loyalty; membership fee increases are near-guaranteed earnings growth triggers.",
+    pe:'50×', div:'0.6%', yoy:'+7%' },
+  { ticker:'HD',   name:'Home Depot',                sector:'Consumer Disc.',
+    w:{ c:0, g:8, a:0 },
+    thesis:"Home Depot dominates home improvement retail and is widening its lead via Pro contractor relationships, supply chain investments, and digital tools. A housing recovery would add meaningful revenue tailwind to an already-dominant franchise.",
+    pe:'24×', div:'2.5%', yoy:'+4%' },
+  { ticker:'LLY',  name:'Eli Lilly',                 sector:'Healthcare',
+    w:{ c:0, g:10, a:0 },
+    thesis:"Lilly's GLP-1 franchise (Mounjaro/Zepbound) addresses a 1B+ person global obesity market. Clinical superiority, a deep pipeline in Alzheimer's and oncology, and aggressive manufacturing expansion position it as one of the defining growth stories of the decade.",
+    pe:'45×', div:'0.7%', yoy:'+36%' },
+  { ticker:'META', name:'Meta Platforms',            sector:'Technology',
+    w:{ c:0, g:8, a:0 },
+    thesis:"Meta's 3B+ daily users across Facebook, Instagram, and WhatsApp form an unparalleled advertising ecosystem. Year of Efficiency restructuring dramatically expanded margins; AI-driven ad targeting and Reels/WhatsApp monetization are driving a sustained reacceleration.",
+    pe:'24×', div:'0.4%', yoy:'+22%' },
+
+  /* AGGRESSIVE */
+  { ticker:'TSLA', name:'Tesla',                     sector:'EV / Cleantech',
+    w:{ c:0, g:0, a:12 },
+    thesis:"Tesla's long-term value extends far beyond EVs: Full Self-Driving AI, the Optimus humanoid robot, and Megapack energy storage are each standalone trillion-dollar opportunities. Energy and services segments are growing faster than automotive and carry higher margins.",
+    pe:'75×', div:'0%', yoy:'-1%' },
+  { ticker:'AMD',  name:'Advanced Micro Devices',    sector:'Semiconductors',
+    w:{ c:0, g:0, a:10 },
+    thesis:"AMD is the most credible challenger to NVIDIA in AI accelerators, with its MI300X GPU gaining traction among hyperscalers diversifying chip supply. Simultaneously AMD continues taking CPU share from Intel across server, desktop, and laptop — a multi-front growth story.",
+    pe:'95×', div:'0%', yoy:'+18%' },
+  { ticker:'SHOP', name:'Shopify',                   sector:'E-commerce',
+    w:{ c:0, g:0, a:9 },
+    thesis:"Shopify has evolved from a website builder into the operating system for commerce — handling payments, shipping, financing, and international expansion for 2M+ merchants. Moving upmarket to enterprise and expanding Merchant Solutions take rates drives powerful operating leverage.",
+    pe:'70×', div:'0%', yoy:'+23%' },
+  { ticker:'MELI', name:'MercadoLibre',              sector:'E-commerce',
+    w:{ c:0, g:0, a:9 },
+    thesis:"The 'Amazon + PayPal' of Latin America dominates e-commerce and fintech across a 650M-person market in the early innings of digital adoption. Mercado Pago serves the 50%+ of LatAm adults who are unbanked — an enormous and largely untapped runway.",
+    pe:'55×', div:'0%', yoy:'+39%' },
+  { ticker:'CRWD', name:'CrowdStrike',               sector:'Cybersecurity',
+    w:{ c:0, g:0, a:9 },
+    thesis:"CrowdStrike's cloud-native Falcon platform uses AI to detect and stop breaches faster than legacy tools. Its 30+ platform modules drive powerful cross-sell, while rising AI-driven cyber threats ensure this is one of the most durable spending categories in enterprise IT.",
+    pe:'85×', div:'0%', yoy:'+32%' },
+  { ticker:'PLTR', name:'Palantir Technologies',     sector:'AI / Data',
+    w:{ c:0, g:0, a:8 },
+    thesis:"Palantir's AIP (Artificial Intelligence Platform) is becoming the AI deployment layer of choice for large enterprises and defense agencies. Accelerating U.S. commercial growth, massive government pipeline, and an early-mover moat in mission-critical AI workflows anchor the bull case.",
+    pe:'120×', div:'0%', yoy:'+30%' },
+  { ticker:'DDOG', name:'Datadog',                   sector:'Cloud / SaaS',
+    w:{ c:0, g:0, a:8 },
+    thesis:"Datadog is the leading observability platform for cloud-native applications, monitoring infrastructure, logs, and security in a single pane of glass. As AI workloads proliferate and cloud complexity grows, real-time monitoring demand expands Datadog's TAM and multi-product adoption.",
+    pe:'75×', div:'0%', yoy:'+27%' },
+  { ticker:'SQ',   name:'Block (Square)',            sector:'Fintech',
+    w:{ c:0, g:0, a:8 },
+    thesis:"Block's dual ecosystem — Square for SMB payments and Cash App for consumer finance — creates two compounding growth engines. Cash App's 55M+ actives increasingly use it for banking, investing, and Bitcoin, while Square GPV growth and international expansion address a vast market.",
+    pe:'40×', div:'0%', yoy:'+13%' },
+  { ticker:'SNOW', name:'Snowflake',                 sector:'Cloud / SaaS',
+    w:{ c:0, g:0, a:8 },
+    thesis:"Snowflake's Data Cloud lets companies store, share, and query data across cloud providers seamlessly. Its consumption-based model scales with customer data growth, and new AI/ML features are turning it into the central data platform for enterprise AI applications.",
+    pe:'200×', div:'0%', yoy:'+29%' },
+  { ticker:'COIN', name:'Coinbase Global',           sector:'Crypto Exchange',
+    w:{ c:0, g:0, a:7 },
+    thesis:"As the leading regulated U.S. crypto exchange, Coinbase is positioned to capture institutional flows in a maturing market. Diversification into staking, custodial services, and the Base L2 blockchain reduces reliance on volatile trading fees and builds durable recurring revenue.",
+    pe:'28×', div:'0%', yoy:'+108%' },
+  { ticker:'RBLX', name:'Roblox',                    sector:'Gaming',
+    w:{ c:0, g:0, a:6 },
+    thesis:"Roblox is a generational platform with 80M+ daily users building and consuming 3D experiences. The aging-up of its Gen Z user base into higher-spending demographics and expansion into advertising and virtual goods could unlock significant monetization growth.",
+    pe:'N/A', div:'0%', yoy:'+19%' },
+  { ticker:'AI',   name:'C3.ai',                     sector:'AI / Data',
+    w:{ c:0, g:0, a:6 },
+    thesis:"C3.ai provides pre-built AI applications for enterprise customers in manufacturing, energy, and government — cutting AI project time-to-deployment from months to weeks. A high-risk, high-reward bet on enterprise AI adoption with significant government and defense contract upside.",
+    pe:'N/A', div:'0%', yoy:'+27%' },
+];
+
+const RETURNS    = { c:0.07, g:0.10, a:0.14 };
+const STRAT_KEY  = { conservative:'c', growth:'g', aggressive:'a' };
+const STRAT_NAME = { conservative:'Conservative', growth:'Growth', aggressive:'Aggressive' };
+
+/* ── State ── */
+let strategy = 'growth';
+let horizon  = 5;
+let animFrame = null;
+
+/* ── Strategy cards ── */
+document.querySelectorAll('.strategy-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    card.querySelector('input').checked = true;
+    strategy = card.dataset.strategy;
+  });
+});
+
+/* ── Timeframe pills ── */
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    horizon = parseInt(p.dataset.tf, 10);
+  });
+});
+
+/* ── Rebuild ── */
+document.getElementById('rebuildBtn').addEventListener('click', () => {
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('builder').classList.remove('hidden');
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+/* ── Form submit ── */
+document.getElementById('portfolioForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const monthly   = Math.max(50, parseFloat(document.getElementById('monthlyAmount').value) || 100);
+  const numStocks = parseInt(document.getElementById('numStocks').value, 10);
+  buildPortfolio(monthly, numStocks, strategy, horizon);
+});
+
+/* ── Build portfolio ── */
+function buildPortfolio(monthly, n, strat, years) {
+  const key   = STRAT_KEY[strat];
+  const pool  = STOCKS.filter(s => s.w[key] > 0)
+                       .sort((a,b) => b.w[key] - a.w[key])
+                       .slice(0, n);
+
+  const wTotal = pool.reduce((s,x) => s + x.w[key], 0);
+  const stocks = pool.map((s,i) => ({
+    ...s,
+    pct:   Math.round(s.w[key] / wTotal * 1000) / 10,
+    color: COLORS[i % COLORS.length],
+  }));
+  // Fix rounding drift
+  const drift = Math.round((100 - stocks.reduce((s,x)=>s+x.pct,0)) * 10) / 10;
+  if (stocks.length) stocks[0].pct += drift;
+  stocks.forEach(s => { s.monthly = Math.round(s.pct / 100 * monthly * 100) / 100; });
+
+  // Projections
+  const r   = RETURNS[key];
+  const m   = years * 12;
+  const mr  = r / 12;
+  const fv  = monthly * ((Math.pow(1 + mr, m) - 1) / mr);
+  const inv = monthly * m;
+
+  renderResults({ stocks, monthly, strat, years, fv, inv });
+}
+
+/* ── Render ── */
+function renderResults({ stocks, monthly, strat, years, fv, inv }) {
+  const gain = fv - inv;
+
+  document.getElementById('resultsSummary').innerHTML =
+    `<strong>$${fmt(monthly)}/mo</strong> &bull; ${STRAT_NAME[strat]} &bull; ${years}-year horizon &bull; ${stocks.length} stocks`;
+
+  document.getElementById('projBanner').innerHTML = `
+    <div class="proj-item"><div class="proj-label">Monthly</div><div class="proj-value blue">$${fmt(monthly)}</div></div>
+    <div class="proj-item"><div class="proj-label">Total Invested (${years}yr)</div><div class="proj-value blue">$${fmt(Math.round(inv))}</div></div>
+    <div class="proj-item"><div class="proj-label">Projected Value</div><div class="proj-value">$${fmt(Math.round(fv))}</div></div>
+    <div class="proj-item"><div class="proj-label">Estimated Gain</div><div class="proj-value">$${fmt(Math.round(gain))}</div></div>
+    <div class="proj-item"><div class="proj-label">Assumed Return</div><div class="proj-value orange">${(RETURNS[STRAT_KEY[strat]]*100).toFixed(0)}%/yr</div></div>
+  `;
+
+  renderDonut(stocks, monthly);
+
+  document.getElementById('legendWrap').innerHTML = stocks.map(s => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${s.color}"></div>
+      <span class="legend-ticker">${s.ticker}</span>
+      <span class="legend-name">${s.name}</span>
+      <span class="legend-pct">${s.pct}%</span>
+    </div>`).join('');
+
+  // Sector breakdown
+  const sMap = {};
+  stocks.forEach(s => { sMap[s.sector] = (sMap[s.sector] || 0) + s.pct; });
+  document.getElementById('sectorRow').innerHTML = Object.entries(sMap)
+    .sort((a,b) => b[1]-a[1])
+    .map(([sector, pct]) => {
+      const c = sc(sector);
+      return `<div class="sector-chip" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${sector} ${Math.round(pct)}%</div>`;
+    }).join('');
+
+  // Stock cards
+  document.getElementById('stockGrid').innerHTML = stocks.map((s,i) => {
+    const c   = sc(s.sector);
+    const up  = s.yoy.startsWith('+');
+    return `
+      <div class="stock-card" style="--top-color:${s.color}">
+        <style>.stock-card:nth-of-type(${i+1})::before{background:${s.color}}</style>
+        <div class="stock-card-header">
+          <div class="stock-ticker-block">
+            <span class="stock-ticker">${s.ticker}</span>
+            <span class="stock-name">${s.name}</span>
+          </div>
+          <div class="stock-alloc-badge">
+            <span class="badge-pct">${s.pct}%</span>
+            <span class="badge-dollar">$${s.monthly.toFixed(2)}/mo</span>
+          </div>
+        </div>
+        <span class="sector-tag" style="background:${c.bg};border-color:${c.bd};color:${c.tx}">${s.sector}</span>
+        <p class="thesis">${s.thesis}</p>
+        <div class="metrics-row">
+          <div class="metric"><div class="m-label">P/E</div><div class="m-value">${s.pe}</div></div>
+          <div class="metric"><div class="m-label">Dividend</div><div class="m-value">${s.div}</div></div>
+          <div class="metric"><div class="m-label">Rev YoY</div><div class="m-value ${up?'m-up':'m-down'}">${s.yoy}</div></div>
+        </div>
+        <div class="alloc-bar-outer"><div class="alloc-bar-inner" style="width:${s.pct}%;background:${s.color}"></div></div>
+      </div>`;
+  }).join('');
+
+  // Monthly plan table
+  document.getElementById('monthlyPlan').innerHTML = `
+    <div class="plan-title">Monthly Allocation Breakdown</div>
+    <table class="plan-table">
+      <thead><tr><th>Ticker</th><th>Company</th><th>Alloc.</th><th>Monthly $</th></tr></thead>
+      <tbody>
+        ${stocks.map(s=>`
+          <tr>
+            <td class="td-ticker">${s.ticker}</td>
+            <td>${s.name}</td>
+            <td class="td-alloc">${s.pct}%</td>
+            <td class="td-amt">$${s.monthly.toFixed(2)}</td>
+          </tr>`).join('')}
+        <tr style="border-top:2px solid var(--border)">
+          <td colspan="2"><strong>Total</strong></td>
+          <td><strong>100%</strong></td>
+          <td class="td-amt"><strong>$${fmt(monthly)}</strong></td>
+        </tr>
+      </tbody>
+    </table>`;
+
+  document.getElementById('builder').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ── Donut chart (pure Canvas) ── */
+function renderDonut(stocks, monthly) {
+  const canvas = document.getElementById('donutChart');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const outer = W * 0.46;
+  const inner = W * 0.30;
+  let prog = 0;
+  if (animFrame) cancelAnimationFrame(animFrame);
+
+  function draw(p) {
+    ctx.clearRect(0, 0, W, H);
+    let start = -Math.PI / 2;
+    const total = stocks.reduce((s,x) => s+x.pct, 0);
+    stocks.forEach(s => {
+      const sweep = (s.pct / total) * 2 * Math.PI * p;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, outer, start, start+sweep);
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      start += sweep;
+    });
+    // hole
+    ctx.beginPath();
+    ctx.arc(cx, cy, inner, 0, 2*Math.PI);
+    ctx.fillStyle = '#161b22';
+    ctx.fill();
+    // gap lines
+    start = -Math.PI/2;
+    stocks.forEach(s => {
+      const sweep = (s.pct / total) * 2 * Math.PI * p;
+      ctx.beginPath();
+      ctx.moveTo(cx + inner*Math.cos(start), cy + inner*Math.sin(start));
+      ctx.lineTo(cx + outer*Math.cos(start), cy + outer*Math.sin(start));
+      ctx.strokeStyle = '#161b22';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      start += sweep;
+    });
+  }
+
+  function animate() {
+    prog = Math.min(prog + 0.04, 1);
+    draw(prog);
+    if (prog < 1) animFrame = requestAnimationFrame(animate);
+  }
+  animate();
+
+  document.getElementById('donutCenter').innerHTML =
+    `<div class="dc-label">Monthly</div><div class="dc-value">$${fmt(monthly)}</div>`;
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('en-US', { maximumFractionDigits:0 });
+}
+</script>
+</body>
+</html>
